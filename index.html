@@ -2,130 +2,364 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <title>Мои финансы</title>
-  <style>
-    * { box-sizing: border-box; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>Мои финансы</title>
 
-    body {
-      margin: 0;
-      padding: 24px 18px;
-      background: #101114;
-      color: white;
-      font-family: Arial, sans-serif;
-    }
+<style>
+* { box-sizing: border-box; }
 
-    h1 { font-size: 27px; margin-bottom: 6px; }
+body {
+  margin: 0;
+  padding: 24px 18px 40px;
+  background: #101114;
+  color: white;
+  font-family: Arial, sans-serif;
+}
 
-    .muted { color: #9295a1; }
+h1 { font-size: 27px; margin: 0 0 6px; }
+h3 { margin-top: 0; }
+.muted { color: #9295a1; }
 
-    .card {
-      background: #202228;
-      border-radius: 18px;
-      padding: 20px;
-      margin-top: 16px;
-    }
+.card, .stat {
+  background: #202228;
+  border-radius: 18px;
+  padding: 20px;
+  margin-top: 16px;
+}
 
-    .balance {
-      font-size: 34px;
-      font-weight: bold;
-      margin-top: 12px;
-    }
+.balance {
+  font-size: 34px;
+  font-weight: bold;
+  margin-top: 12px;
+}
 
-    .stats {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
 
-    .stat {
-      background: #202228;
-      border-radius: 16px;
-      padding: 16px;
-      margin-top: 14px;
-    }
+.stat { padding: 16px; }
+.number { font-size: 21px; font-weight: bold; margin-top: 12px; }
+.green { color: #4ade80; }
+.red { color: #fb7185; }
 
-    .number {
-      font-size: 21px;
-      font-weight: bold;
-      margin-top: 12px;
-    }
+input, select {
+  width: 100%;
+  padding: 15px;
+  margin-top: 10px;
+  border: 1px solid #383b45;
+  border-radius: 12px;
+  background: #15171c;
+  color: white;
+  font-size: 16px;
+  outline: none;
+}
 
-    .green { color: #4ade80; }
-    .red { color: #fb7185; }
+button {
+  width: 100%;
+  border: 0;
+  border-radius: 13px;
+  padding: 16px;
+  margin-top: 12px;
+  background: #7770ed;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
 
-    button {
-      width: 100%;
-      border: 0;
-      border-radius: 13px;
-      padding: 16px;
-      margin-top: 12px;
-      background: #7770ed;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-    }
+button:disabled { opacity: .5; }
 
-    #status {
-      font-size: 13px;
-      margin-top: 18px;
-      color: #9295a1;
-    }
-  </style>
+.operation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid #383b45;
+}
+
+.operation:last-child { border-bottom: 0; }
+.operation-info { min-width: 0; }
+.operation-name { overflow-wrap: anywhere; }
+.operation-date { font-size: 12px; color: #9295a1; margin-top: 5px; }
+.operation-right { text-align: right; white-space: nowrap; }
+
+.delete {
+  width: auto;
+  padding: 6px 10px;
+  margin: 6px 0 0;
+  background: #39333b;
+  color: #fb7185;
+  font-size: 12px;
+}
+
+#status {
+  font-size: 13px;
+  margin-top: 18px;
+  color: #9295a1;
+  text-align: center;
+}
+
+.empty { color: #9295a1; padding: 10px 0; }
+</style>
 </head>
+
 <body>
 
-  <h1>Мои финансы</h1>
-  <div class="muted">Твой личный финансовый помощник</div>
+<h1>Мои финансы</h1>
+<div class="muted">Твой личный финансовый помощник</div>
 
-  <div class="card">
-    <div class="muted">Общий баланс</div>
-    <div class="balance">0 BYN</div>
+<div class="card">
+  <div class="muted">Общий баланс</div>
+  <div class="balance" id="balance">— BYN</div>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="muted">Доходы за месяц</div>
+    <div class="number green" id="income">— BYN</div>
   </div>
-
-  <div class="stats">
-    <div class="stat">
-      <div class="muted">Доходы</div>
-      <div class="number green">0 BYN</div>
-    </div>
-
-    <div class="stat">
-      <div class="muted">Расходы</div>
-      <div class="number red">0 BYN</div>
-    </div>
+  <div class="stat">
+    <div class="muted">Расходы за месяц</div>
+    <div class="number red" id="expense">— BYN</div>
   </div>
+</div>
 
-  <div class="card">
-    <h3>Последние операции</h3>
-    <div class="muted">Пока нет операций</div>
-  </div>
+<div class="card">
+  <h3>Добавить операцию</h3>
 
-  <button onclick="showStatus()">Проверить подключение</button>
+  <select id="type">
+    <option value="расход">Расход</option>
+    <option value="доход">Доход</option>
+  </select>
 
-  <div id="status">Ожидание проверки...</div>
+  <input id="amount" type="number" min="0.01"
+    step="0.01" placeholder="Сумма в BYN">
 
-  <script>
-    const tg = window.Telegram?.WebApp;
+  <input id="description" type="text"
+    maxlength="100" placeholder="Например: продукты">
 
-    if (tg) {
-      tg.ready();
-      tg.expand();
+  <button id="addButton" onclick="addOperation()">Добавить</button>
+</div>
+
+<div class="card">
+  <h3>Последние операции</h3>
+  <div id="history" class="empty">Загрузка...</div>
+</div>
+
+<div id="status">Подключение...</div>
+
+<script>
+const API_URL = https:'//script.google.com/macros/s/AKfycbx6dkoiK2tN8UYD_1FEqQEpKdEYPyL-jeKVSDNgKU-QEO4zyRLhTWsGjAGpEgnp8YF0Rw/exec';
+
+const tg = window.Telegram && window.Telegram.WebApp;
+let transactions = [];
+
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
+
+function setStatus(message) {
+  document.getElementById('status').textContent = message;
+}
+
+function api(action, extra = {}) {
+  return new Promise((resolve, reject) => {
+    if (!tg || !tg.initData) {
+      reject(new Error('Открой приложение через Telegram'));
+      return;
     }
 
-    function showStatus() {
-      const status = document.getElementById('status');
+    const callback = 'financeCallback' +
+      Date.now() + Math.floor(Math.random() * 100000);
 
-      if (!tg) {
-        status.textContent = 'Библиотека Telegram не найдена';
-      } else if (!tg.initData) {
-        status.textContent = 'Telegram не передал данные';
-      } else {
-        status.textContent = 'Telegram подключён. Данные авторизации получены.';
-      }
+    const params = new URLSearchParams({
+      action,
+      initData: tg.initData,
+      callback,
+      ...extra
+    });
+
+    const script = document.createElement('script');
+
+    const timeout = setTimeout(() => {
+      cleanup();
+      reject(new Error('Сервер не ответил. Попробуй ещё раз.'));
+    }, 15000);
+
+    function cleanup() {
+      clearTimeout(timeout);
+      script.remove();
+      delete window[callback];
     }
-  </script>
+
+    window[callback] = result => {
+      cleanup();
+      if (result && result.ok) resolve(result);
+      else reject(new Error(result?.error || 'Ошибка сервера'));
+    };
+
+    script.onerror = () => {
+      cleanup();
+      reject(new Error('Не удалось связаться с сервером'));
+    };
+
+    script.src = API_URL + '?' + params.toString();
+    document.body.appendChild(script);
+  });
+}
+
+function money(value) {
+  return Number(value).toLocaleString('ru-RU', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+function render() {
+  let totalIncome = 0;
+  let totalExpense = 0;
+
+  transactions.forEach(item => {
+    const amount = Number(item.amount);
+    if (item.type === 'доход') totalIncome += amount;
+    if (item.type === 'расход') totalExpense += amount;
+  });
+
+  const now = new Date();
+
+  const monthItems = transactions.filter(item => {
+    const date = new Date(item.date);
+    return date.getMonth() === now.getMonth() &&
+           date.getFullYear() === now.getFullYear();
+  });
+
+  const monthIncome = monthItems
+    .filter(item => item.type === 'доход')
+    .reduce((sum, item) => sum + Number(item.amount), 0);
+
+  const monthExpense = monthItems
+    .filter(item => item.type === 'расход')
+    .reduce((sum, item) => sum + Number(item.amount), 0);
+
+  document.getElementById('balance').textContent =
+    money(totalIncome - totalExpense) + ' BYN';
+
+  document.getElementById('income').textContent =
+    money(monthIncome) + ' BYN';
+
+  document.getElementById('expense').textContent =
+    money(monthExpense) + ' BYN';
+
+  const history = document.getElementById('history');
+  history.innerHTML = '';
+
+  if (!transactions.length) {
+    history.textContent = 'Пока нет операций';
+    history.className = 'empty';
+    return;
+  }
+
+  history.className = '';
+
+  transactions.forEach(item => {
+    const operation = document.createElement('div');
+    operation.className = 'operation';
+
+    const info = document.createElement('div');
+    info.className = 'operation-info';
+
+    const name = document.createElement('div');
+    name.className = 'operation-name';
+    name.textContent = item.description || 'Без описания';
+
+    const date = document.createElement('div');
+    date.className = 'operation-date';
+    date.textContent = new Date(item.date).toLocaleString('ru-RU');
+
+    info.append(name, date);
+
+    const right = document.createElement('div');
+    right.className = 'operation-right';
+
+    const amount = document.createElement('div');
+    amount.className = item.type === 'доход' ? 'green' : 'red';
+
+    amount.textContent =
+      (item.type === 'доход' ? '+' : '−') +
+      money(item.amount) + ' BYN';
+
+    const del = document.createElement('button');
+    del.className = 'delete';
+    del.textContent = 'Удалить';
+    del.onclick = () => deleteOperation(item.rowId);
+
+    right.append(amount, del);
+    operation.append(info, right);
+    history.appendChild(operation);
+  });
+}
+
+async function loadData() {
+  try {
+    setStatus('Загружаю операции...');
+    const result = await api('list');
+    transactions = result.transactions || [];
+    render();
+    setStatus('Данные обновлены');
+  } catch (error) {
+    setStatus(error.message);
+    document.getElementById('history').textContent = error.message;
+  }
+}
+
+async function addOperation() {
+  const button = document.getElementById('addButton');
+  const type = document.getElementById('type').value;
+  const amount = document.getElementById('amount').value;
+  const description = document.getElementById('description').value.trim();
+
+  if (!amount || Number(amount) <= 0 || !description) {
+    setStatus('Укажи сумму и описание');
+    return;
+  }
+
+  button.disabled = true;
+
+  try {
+    await api('add', { type, amount, description });
+
+    document.getElementById('amount').value = '';
+    document.getElementById('description').value = '';
+
+    await loadData();
+    setStatus('Операция добавлена');
+  } catch (error) {
+    setStatus(error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function deleteOperation(rowId) {
+  if (!confirm('Удалить эту операцию?')) return;
+
+  try {
+    await api('delete', { rowId: String(rowId) });
+    await loadData();
+    setStatus('Операция удалена');
+  } catch (error) {
+    setStatus(error.message);
+  }
+}
+
+loadData();
+</script>
 
 </body>
 </html>
