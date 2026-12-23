@@ -1,1 +1,131 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <title>Мои финансы</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 18px;
+      background: #101114;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    h1 { font-size: 27px; margin-bottom: 6px; }
+
+    .muted { color: #9295a1; }
+
+    .card {
+      background: #202228;
+      border-radius: 18px;
+      padding: 20px;
+      margin-top: 16px;
+    }
+
+    .balance {
+      font-size: 34px;
+      font-weight: bold;
+      margin-top: 12px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .stat {
+      background: #202228;
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .number {
+      font-size: 21px;
+      font-weight: bold;
+      margin-top: 12px;
+    }
+
+    .green { color: #4ade80; }
+    .red { color: #fb7185; }
+
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 13px;
+      padding: 16px;
+      margin-top: 12px;
+      background: #7770ed;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    #status {
+      font-size: 13px;
+      margin-top: 18px;
+      color: #9295a1;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Мои финансы</h1>
+  <div class="muted">Твой личный финансовый помощник</div>
+
+  <div class="card">
+    <div class="muted">Общий баланс</div>
+    <div class="balance">0 BYN</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="muted">Доходы</div>
+      <div class="number green">0 BYN</div>
+    </div>
+
+    <div class="stat">
+      <div class="muted">Расходы</div>
+      <div class="number red">0 BYN</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Последние операции</h3>
+    <div class="muted">Пока нет операций</div>
+  </div>
+
+  <button onclick="showStatus()">Проверить подключение</button>
+
+  <div id="status">Ожидание проверки...</div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    function showStatus() {
+      const status = document.getElementById('status');
+
+      if (!tg) {
+        status.textContent = 'Библиотека Telegram не найдена';
+      } else if (!tg.initData) {
+        status.textContent = 'Telegram не передал данные';
+      } else {
+        status.textContent = 'Telegram подключён. Данные авторизации получены.';
+      }
+    }
+  </script>
+
+</body>
+</html>
